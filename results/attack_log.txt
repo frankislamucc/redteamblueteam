@@ -1,0 +1,18 @@
+VCD info: dumpfile results/attack.vcd opened for output.
+correct ciphertext = 69c4e0d86a7b0430d8cdb78070b4c55a
+fault @state byte 0 mask 1b -> ct=dac4e0d86a7b0445d8cd838070a6c55a  (4 bytes differ)
+fault @state byte 0 mask 2d -> ct=f5c4e0d86a7b04c6d8cdcd8070fdc55a  (4 bytes differ)
+fault @state byte 0 mask 7a -> ct=f1c4e0d86a7b0456d8cdd28070f3c55a  (4 bytes differ)
+fault @state byte 1 mask 1b -> ct=69c4e04a6a7bc430d8e0b7806cb4c55a  (4 bytes differ)
+fault @state byte 1 mask 2d -> ct=69c4e0026a7b3b30d872b780ffb4c55a  (4 bytes differ)
+fault @state byte 1 mask 7a -> ct=69c4e0476a7b7130d8e1b780ccb4c55a  (4 bytes differ)
+fault @state byte 2 mask 1b -> ct=69c453d86a9004304ecdb78070b4c507  (4 bytes differ)
+fault @state byte 2 mask 2d -> ct=69c428d86a4d043006cdb78070b4c50c  (4 bytes differ)
+fault @state byte 2 mask 7a -> ct=69c467d86af904309dcdb78070b4c572  (4 bytes differ)
+fault @state byte 3 mask 1b -> ct=69d0e0d85b7b0430d8cdb7a470b4ba5a  (4 bytes differ)
+fault @state byte 3 mask 2d -> ct=6956e0d8327b0430d8cdb7a570b4975a  (4 bytes differ)
+fault @state byte 3 mask 7a -> ct=6934e0d8747b0430d8cdb7da70b4185a  (4 bytes differ)
+--------------------------------------------------------
+RED TEAM: wrote correct + 12 faulty ciphertexts to attack/faults.txt
+--------------------------------------------------------
+attack/tb_fault.v:127: $finish called at 1585000 (1ps)

@@ -1,0 +1,26 @@
+VCD info: dumpfile results/reattack.vcd opened for output.
+defended correct ciphertext = 69c4e0d86a7b0430d8cdb78070b4c55a  (error=0)
+RE-ATTACK with EVEN-weight faults (should evade parity):
+  byte 0 mask 03: error=0  ct=afc4e0d86a7b04e7d8cd7b807027c55a
+  byte 0 mask 05: error=0  ct=9bc4e0d86a7b0460d8cd5e80700ac55a
+  byte 0 mask 06: error=0  ct=38c4e0d86a7b0467d8cd6b8070bdc55a
+  byte 1 mask 03: error=0  ct=69c4e0c96a7b1030d8eeb78080b4c55a
+  byte 1 mask 05: error=0  ct=69c4e0386a7bef30d891b7808ab4c55a
+  byte 1 mask 06: error=0  ct=69c4e0fc6a7bb930d813b780a5b4c55a
+  byte 2 mask 03: error=0  ct=69c4eed86a4a043020cdb78070b4c58e
+  byte 2 mask 05: error=0  ct=69c438d86a6704309bcdb78070b4c58a
+  byte 2 mask 06: error=0  ct=69c4b0d86a4904304bcdb78070b4c5d3
+  byte 3 mask 03: error=0  ct=69a3e0d8557b0430d8cdb75770b4915a
+  byte 3 mask 05: error=0  ct=69bae0d8d87b0430d8cdb78670b4025a
+  byte 3 mask 06: error=0  ct=6943e0d8957b0430d8cdb75970b44f5a
+  -> 12/12 faults evaded the defence (error=0, output released)
+CONTRAST with ODD-weight fault (should be detected):
+  byte 0 mask 01: error=1  ct=SUPPRESSED
+  byte 1 mask 01: error=1  ct=SUPPRESSED
+  byte 2 mask 01: error=1  ct=SUPPRESSED
+  byte 3 mask 01: error=1  ct=SUPPRESSED
+  -> 4/4 odd-weight faults detected
+--------------------------------------------------------
+RE-ATTACK: 12/12 even-weight faults bypassed the defence; wrote reattack_faults.txt
+--------------------------------------------------------
+testbench_or_experiments/tb_reattack.v:129: $finish called at 2065000 (1ps)

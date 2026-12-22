@@ -1,0 +1,7 @@
+Piret-Quisquater DFA on AES-128 -- results
+correct ciphertext : 69c4e0d86a7b0430d8cdb78070b4c55a
+faulty ciphertexts : 12
+recovered K10      : 13111d7fe3944a17f307a78b4d2b30c5
+recovered master   : 000102030405060708090a0b0c0d0e0f
+true master key    : 000102030405060708090a0b0c0d0e0f
+result             : MATCH

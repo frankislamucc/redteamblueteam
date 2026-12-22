@@ -1,0 +1,11 @@
+VCD info: dumpfile results/clean.vcd opened for output.
+WARNING: clean/tb_clean.v:44: $readmemh(testbench_or_experiments/vectors.hex): Not enough words in the file for the requested range [0:1023].
+vec 0  key=2b7e151628aed2a6abf7158809cf4f3c  pt=3243f6a8885a308d313198a2e0370734
+        ct=3925841d02dc09fbdc118597196a0b32  (PASS, 11 cycles)
+vec 1  key=000102030405060708090a0b0c0d0e0f  pt=00112233445566778899aabbccddeeff
+        ct=69c4e0d86a7b0430d8cdb78070b4c55a  (PASS, 11 cycles)
+--------------------------------------------------------
+CLEAN BASELINE: 202 / 202 vectors passed, 0 failed
+Latency: 11 clock cycles per block (start -> done)
+--------------------------------------------------------
+clean/tb_clean.v:89: $finish called at 24265000 (1ps)

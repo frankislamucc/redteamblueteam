@@ -1,0 +1,13 @@
+==============================================================================
+COMPARISON: clean -> attacked -> defended -> re-attack
+==============================================================================
+Clean system                | 202/202 vectors correct; error flag = 0
+Attacked system (Red)       | full key recovered: 000102030405060708090a0b0c0d0e0f (MATCH)
+Attacked + defence (Blue)   | parity CED: 0 false alarms; 4/8 fault weights detected (all odd-weight); odd-weight faulty outputs suppressed
+Re-attack (even-weight)     | 12/12 faults evaded detection; key recovered again: 000102030405060708090a0b0c0d0e0f (MATCH); contrast: 4/4 odd-weight faults still caught
+------------------------------------------------------------------------------
+Verdict: the parity defence DETECTS and SUPPRESSES odd-weight faults
+with zero false positives, but even-weight byte faults bypass it, so the
+DFA still recovers the full key -> the defence REDUCES but does not
+PREVENT the attack (an accepted outcome per the assignment).
+==============================================================================
