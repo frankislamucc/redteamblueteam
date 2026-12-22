@@ -57,6 +57,33 @@ results/                     logs, CSVs, plots, waveforms
 Makefile
 ```
 
+## Generated files
+
+These are **produced by the build/scripts**, not hand-written — they reappear
+when you run the relevant `make` target, so they can all be deleted and
+regenerated. Everything else in the repo is source.
+
+| File | Produced by | When |
+|---|---|---|
+| `clean/aes_sbox.v` | `clean/gen_sbox.py` | any build (S-box from its math definition) |
+| `testbench_or_experiments/vectors.hex` | `gen_vectors.py` | `make baseline` (first time) |
+| `.venv/` | `uv` | first `make` using Python *(git-ignored)* |
+| `build/*.vvp` | `iverilog` | every build *(git-ignored)* |
+| `results/clean_log.txt`, `results/clean_results.csv`, `results/clean.vcd` | `tb_clean.v` + make | `make baseline` |
+| `attack/faults.txt` | `attack/tb_fault.v` | `make attack` |
+| `results/attack_log.txt`, `results/attack.vcd` | `tb_fault.v` + make | `make attack` |
+| `results/attack_results.txt`, `results/dfa_candidates_attack.png` | `attack/dfa_attack.py` | `make attack` |
+| `defence/faults_defended.txt` | `defence/tb_defended.v` | `make defence` |
+| `results/defence_log.txt`, `results/defence_results.csv`, `results/defence.vcd` | `tb_defended.v` + make | `make defence` |
+| `results/defence_detection.png` | `defence/analyze_defence.py` | `make defence` |
+| `testbench_or_experiments/reattack_faults.txt` | `tb_reattack.v` | `make reattack` |
+| `results/reattack_log.txt`, `results/reattack_results.csv`, `results/reattack.vcd` | `tb_reattack.v` + make | `make reattack` |
+| `results/reattack_results.txt`, `results/dfa_candidates_reattack.png` | `dfa_attack.py` | `make reattack` |
+| `results/comparison_table.txt` | `testbench_or_experiments/compare.py` | `make compare` |
+
+Only `.venv/`, `build/`, and `*.vcd` are git-ignored; the rest are currently
+committed as experimental evidence.
+
 ---
 
 ## Clean baseline — `make baseline`
