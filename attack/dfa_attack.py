@@ -1,22 +1,7 @@
-#!/usr/bin/env python3
-"""RED TEAM: Piret-Quisquater Differential Fault Analysis on AES-128.
-
-Reads correct + faulty ciphertexts from attack/faults.txt (produced by the
-Verilog simulation), recovers the last round key (K10) from the fault patterns,
-inverts the key schedule to recover the 128-bit master key, and checks it
-against the true key.
-
-Reference: G. Piret, J.-J. Quisquater, "A Differential Fault Attack Technique
-against SPN Structures, with Application to the AES and KHAZAD", CHES 2003.
-
-The attacker uses only the ciphertexts; the true key is read only to VERIFY
-that the recovery succeeded (printed as MATCH / NO MATCH).
-"""
 from itertools import product
 from pathlib import Path
 import sys
 
-# ---------------------------------------------------------------- AES tables
 def _gmul(a, b):
     p = 0
     for _ in range(8):
@@ -50,50 +35,35 @@ for i, v in enumerate(SBOX):
     INV_SBOX[v] = i
 
 RCON = [0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36]
-
-# MixColumns matrix (rows). Column j of this matrix = MC image of a single
-# fault in row j of a column.
 MC = [[2, 3, 1, 1],
       [1, 2, 3, 1],
       [1, 1, 2, 3],
       [3, 1, 1, 2]]
 
-# ---------------------------------------------------------------- geometry
 def diag_positions(col):
-    """Ciphertext byte positions carrying round-9-state column `col`.
-
-    Round 10 has no MixColumns, so state byte (r, col) ends at ciphertext
-    position r + 4*((col - r) mod 4) after round-10 ShiftRows.
-    """
     return [r + 4 * ((col - r) % 4) for r in range(4)]
 
-# ---------------------------------------------------------------- key schedule
 def invert_key_schedule(k10):
-    """Recover the 16-byte master key (K0) from the 16-byte round key K10."""
-    w = [list(k10[4 * j:4 * j + 4]) for j in range(4 * 11)][:4]  # placeholder
-    # Build words W[40..43] from K10, then run the schedule backwards to W[0..3].
+    w = [list(k10[4 * j:4 * j + 4]) for j in range(4 * 11)][:4]
     W = {40 + j: list(k10[4 * j:4 * j + 4]) for j in range(4)}
     for i in range(43, 3, -1):
         if i % 4 == 0:
             prev = W[i - 1]
-            rot = prev[1:] + prev[:1]              # RotWord
-            sub = [SBOX[b] for b in rot]           # SubWord
-            sub[0] ^= RCON[i // 4]                 # Rcon
+            rot = prev[1:] + prev[:1]
+            sub = [SBOX[b] for b in rot]
+            sub[0] ^= RCON[i // 4]
             W[i - 4] = [W[i][j] ^ sub[j] for j in range(4)]
         else:
             W[i - 4] = [W[i][j] ^ W[i - 1][j] for j in range(4)]
     return bytes(W[0] + W[1] + W[2] + W[3])
 
-# ---------------------------------------------------------------- DFA core
 def column_candidates(correct, faulty, col):
-    """Candidate (k0,k1,k2,k3) for the 4 K10 bytes on `col`'s diagonal,
-    consistent with a single-byte fault in that column for ONE faulty ct."""
     pos = diag_positions(col)
     x  = [correct[p] for p in pos]
     xf = [faulty[p]  for p in pos]
     cands = set()
-    for frow in range(4):                     # which row the fault sat in
-        for e in range(1, 256):               # fault value after round-9 S-box
+    for frow in range(4):
+        for e in range(1, 256):
             D = [_gmul(MC[r][frow], e) for r in range(4)]
             per_byte = []
             for r in range(4):
@@ -107,15 +77,12 @@ def column_candidates(correct, faulty, col):
     return cands
 
 def which_column(correct, faulty):
-    """Return the round-9-state column a faulty ct corrupts (by its diagonal),
-    or None if the difference pattern is not a clean single-column fault."""
     diff = {p for p in range(16) if correct[p] != faulty[p]}
     for col in range(4):
         if set(diag_positions(col)) == diff:
             return col
     return None
 
-# ---------------------------------------------------------------- I/O
 def parse(path):
     key = pt = correct = None
     faults = []
@@ -135,17 +102,11 @@ def parse(path):
         sys.exit(f"ERROR: no usable data in {path}")
     return key, pt, correct, faults
 
-# ---------------------------------------------------------------- main
 def main():
     root = Path(__file__).resolve().parent.parent
-    # Optional: path to a faults file (default: the Red-Team attack output).
-    # A second optional argument is a label used to name the output files,
-    # so the same analysis can be run against the defended core's output.
     faults_path = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "attack" / "faults.txt"
     label = sys.argv[2] if len(sys.argv) > 2 else "attack"
     key, pt, correct, faults = parse(faults_path)
-
-    # Group faulty ciphertexts by the round-9 column they corrupt.
     by_col = {c: [] for c in range(4)}
     skipped = 0
     for f in faults:
@@ -165,9 +126,8 @@ def main():
               f"(ct positions {diag_positions(c)})")
     print("-" * 60)
 
-    # Recover each diagonal by intersecting candidate sets across its faults.
     k10 = [None] * 16
-    history = {c: [] for c in range(4)}       # candidates remaining vs #faults
+    history = {c: [] for c in range(4)}
     ok = True
     for col in range(4):
         pos = diag_positions(col)
@@ -199,9 +159,8 @@ def main():
     if key is not None:
         print(f"true master key    : {key.hex()}")
         match = ok and master == key
-        print(f"RESULT             : {'*** KEY RECOVERED (MATCH) ***' if match else 'NO MATCH'}")
+        print(f"RESULT : {'*** KEY RECOVERED (MATCH) ***' if match else 'NO MATCH'}")
 
-    # ---- Evidence: candidates-remaining-per-column plot ----
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -222,10 +181,9 @@ def main():
         plt.tight_layout()
         plt.savefig(out, dpi=120)
         print(f"plot               : {out}")
-    except Exception as exc:          # plotting is optional
+    except Exception as exc:
         print(f"(plot skipped: {exc})")
 
-    # ---- Evidence: text summary ----
     rpt = root / "results" / f"{label}_results.txt"
     with open(rpt, "w") as fh:
         fh.write("Piret-Quisquater DFA on AES-128 -- results\n")
