@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""BLUE TEAM: summarise the parity-CED defence results and plot detection rate.
+"""Summarise the defence results and plot detection vs fault weight.
 
-Reads results/defence_results.csv (written by tb_defended.v) and produces:
-  * a printed summary (false alarms, detection vs Hamming weight, attack replay)
-  * results/defence_detection.png  (detection vs fault Hamming weight)
+Reads results/defence_results.csv (from tb_defended.v) and prints a short
+summary, then saves results/defence_detection.png.
 """
 import csv
 from pathlib import Path
@@ -35,14 +34,13 @@ print("detection vs single-byte fault Hamming weight:")
 for w, d in zip(weights, detected):
     print(f"  weight {w}: {'DETECTED' if d else 'missed  '} "
           f"({'odd' if w % 2 else 'even'} parity)")
-odd = sum(d for w, d in zip(weights, detected) if w % 2)
-print(f"  -> all ODD-weight faults detected; EVEN-weight faults evade parity")
+print("  -> all ODD-weight faults detected; EVEN-weight faults evade parity")
 print("-" * 60)
 print(f"Red-Team attack replay : {replay_detected}/{replay_total} faults detected, "
       f"{replay_suppressed}/{replay_total} ciphertexts suppressed")
 print("=" * 60)
 
-# ---- plot ----
+# bar chart: green = caught, red = evaded
 try:
     import matplotlib
     matplotlib.use("Agg")
