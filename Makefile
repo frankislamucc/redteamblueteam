@@ -67,4 +67,7 @@ compare: | venv
 pipeline: baseline attack defence reattack compare
 
 tidy:
-	rm -rf build
+	rm -rf build results
+	rm -f clean/aes_sbox.v testbench_or_experiments/vectors.hex \
+	      attack/faults.txt defence/faults_defended.txt \
+	      testbench_or_experiments/reattack_faults.txt
