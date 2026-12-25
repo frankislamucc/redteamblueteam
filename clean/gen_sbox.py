@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Generate aes_sbox.v: the AES S-box as a combinational Verilog module.
-
-The table is computed from its mathematical definition (FIPS-197 Sec. 5.1.1):
-multiplicative inverse in GF(2^8) mod x^8+x^4+x^3+x+1, followed by the affine
-transform. This avoids hand-copying 256 constants.
-"""
 from pathlib import Path
 
 
@@ -24,7 +18,6 @@ def gmul(a: int, b: int) -> int:
 def ginv(a: int) -> int:
     if a == 0:
         return 0
-    # a^254 = a^-1 in GF(2^8)
     r, e, base = 1, 254, a
     while e:
         if e & 1:
@@ -40,7 +33,6 @@ def affine(x: int) -> int:
 
 
 SBOX = [affine(ginv(i)) for i in range(256)]
-# Spot checks against FIPS-197 Figure 7
 assert SBOX[0x00] == 0x63 and SBOX[0x53] == 0xED and SBOX[0xFF] == 0x16
 
 
