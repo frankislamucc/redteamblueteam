@@ -1,4 +1,3 @@
-
 PY      := .venv/bin/python
 IVERILOG:= iverilog -g2012 -Wall
 VVP     := vvp
