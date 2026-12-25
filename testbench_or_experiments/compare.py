@@ -27,16 +27,14 @@ if (R / "defence_results.csv").exists():
         elif r["phase"] == "clean":
             false_alarms = r["error"]
 
-evaded = tot_even = det_odd = tot_odd = 0
+re_detected = re_survived = re_total = 0
 if (R / "reattack_results.csv").exists():
     for r in csv.DictReader(open(R / "reattack_results.csv")):
-        if r["fault_type"] == "even":
-            tot_even += 1
-            if r["error"] == "0" and r["suppressed"] == "0":
-                evaded += 1
-        elif r["fault_type"] == "odd":
-            tot_odd += 1
-            det_odd += int(r["error"])
+        re_total += 1
+        if r["error"] == "1":
+            re_detected += 1
+        elif r["suppressed"] == "0":
+            re_survived += 1
 
 rows = [
     ("Clean system",
@@ -47,11 +45,11 @@ rows = [
     ("Attacked + defence (Blue)",
      f"parity CED: {false_alarms} false alarms; {det_sweep}/{tot_sweep} "
      f"fault weights detected (all odd-weight); odd-weight faulty outputs suppressed"),
-    ("Re-attack (even-weight)",
-     f"{evaded}/{tot_even} faults evaded detection; "
+    ("Re-attack (same faults)",
+     f"same attack vs the defence: {re_detected}/{re_total} caught & suppressed, "
+     f"{re_survived}/{re_total} slipped through; "
      f"key recovered again: {reatt.get('recovered master','?')} "
-     f"({reatt.get('result','?')}); "
-     f"contrast: {det_odd}/{tot_odd} odd-weight faults still caught"),
+     f"({reatt.get('result','?')})"),
 ]
 
 lines = []
@@ -61,10 +59,11 @@ lines.append("=" * 78)
 for cond, res in rows:
     lines.append(f"{cond:<28}| {res}")
 lines.append("-" * 78)
-lines.append("Verdict: the parity defence DETECTS and SUPPRESSES odd-weight faults")
-lines.append("with zero false positives, but even-weight byte faults bypass it, so the")
-lines.append("DFA still recovers the full key -> the defence REDUCES but does not")
-lines.append("PREVENT the attack (an accepted outcome per the assignment).")
+lines.append("Verdict: replaying the SAME attack against the defence, the parity check")
+lines.append("catches only the odd-weight fault per column (4/12) and blanks its output;")
+lines.append("the even-weight faults (8/12) slip through, which is still enough for the")
+lines.append("DFA to recover the full key -> the defence REDUCES but does not PREVENT")
+lines.append("the attack (an accepted outcome per the assignment).")
 lines.append("=" * 78)
 
 out = "\n".join(lines)

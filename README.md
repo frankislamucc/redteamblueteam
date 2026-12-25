@@ -23,7 +23,7 @@ injected in simulation (`force`/`release`) instead of a physical glitch.
 | `clean/` | ✅ | Iterative AES-128 core, verified 202/202 vectors |
 | `attack/` | ✅ | Piret–Quisquater DFA — full key recovered |
 | `defence/` | ✅ | Parity CED — detects odd-weight faults, 0 false positives |
-| re-attack | ✅ | Even-weight faults bypass the defence, key recovered again |
+| re-attack | ✅ | Same attack replayed — 4/12 faults caught, 8/12 slip through, key recovered again |
 
 ## Requirements
 
@@ -187,11 +187,13 @@ parity CED and motivates the re-attack.
 
 ## Re-attack (bonus) + comparison — `make reattack` / `make compare`
 
-Single-bit parity only reacts to an **odd** number of flipped bits, so the
-re-attack injects **even**-weight single-byte faults (masks `03`,`05`,`06`) at
-the round-9 input of the **defended** core. Byte parity is unchanged, the checker
-stays silent (`error = 0`), the ciphertext is released, and the DFA recovers the
-key exactly as before.
+To keep this a fair before/after test, the re-attack replays the **exact same
+attack** (masks `1b`, `2d`, `7a`) against the **defended** core — only the
+defence changes, not the attack. Single-bit parity only reacts to an **odd**
+number of flipped bits, so per column the defence catches the odd-weight fault
+(`7a`, weight 5) and blanks its output, but the two even-weight faults (`1b`,
+`2d`, weight 4) slip through — which is still enough faulty ciphertexts for the
+DFA to recover the key.
 
 `testbench_or_experiments/tb_reattack.v` drives the defended core;
 `attack/dfa_attack.py` is reused (it takes a faults-file path + label:
@@ -203,9 +205,10 @@ results print to the terminal.)
 
 **Measured re-attack result:**
 
-- 12/12 even-weight faults evaded detection (`error = 0`, output released).
-- Full key recovered again: `000102030405060708090a0b0c0d0e0f` (MATCH).
-- Contrast: 4/4 odd-weight faults (mask `01`) still detected & suppressed.
+- Same 12 faults as the attack: 4/12 caught & suppressed (the `7a` per column),
+  8/12 slipped through (the `1b`/`2d` per column).
+- Full key recovered again: `000102030405060708090a0b0c0d0e0f` (MATCH), now from
+  only 2 faults per column instead of 3.
 
 ## Comparison table
 
@@ -213,7 +216,7 @@ results print to the terminal.)
 |---|---|
 | Clean system | 202/202 correct ciphertexts, `error = 0` |
 | Attacked system | Full 128-bit key recovered from 12 faulty ciphertexts |
-| Attacked + defence | Odd-weight faults detected & output suppressed (0 false positives); even-weight faults evade, key still recoverable → **leakage reduced, not stopped** |
+| Attacked + defence (same attack) | Defence catches the odd-weight fault per column (4/12) and blanks its output; the even-weight faults (8/12) slip through, so the key is still recovered → **leakage reduced, not stopped** |
 
 ## The four required questions
 
@@ -223,8 +226,9 @@ results print to the terminal.)
    ciphertexts, matching the true key.
 3. **How the defence detects it?** Predicted per-byte parity; a mismatch asserts
    `error` and suppresses the output.
-4. **After the defence?** Odd-weight faults are detected and blocked, but
-   even-weight faults bypass parity and the key is recovered again — the defence
+4. **After the defence?** Replaying the same attack, the defence catches the
+   odd-weight fault per column (4/12) and suppresses it, but the even-weight
+   faults (8/12) slip through and the key is recovered again — the defence
    **reduces but does not prevent** the attack.
 
 ---

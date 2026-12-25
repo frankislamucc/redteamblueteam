@@ -1,4 +1,9 @@
 `timescale 1ns/1ps
+// Re-attack: replay the EXACT SAME attack (masks 1b, 2d, 7a on bytes 0-3) against
+// the DEFENDED core. Fair before/after test -- only the core changes, not the
+// attack. The parity check catches the odd-weight fault per column (7a) and
+// blanks its output, but the even-weight faults (1b, 2d) slip through, so the DFA
+// still has enough faulty ciphertexts to recover the key.
 module tb_reattack;
 
     reg          clk = 1'b0;
@@ -20,13 +25,12 @@ module tb_reattack;
     );
 
     integer fd, csv, pos, trial;
-    integer evaded, det;
+    integer caught, survived;
     reg [127:0] ct_out;
     reg         err_out;
     reg [127:0] fault_vec;
 
-    reg [7:0] even_mask [0:2];
-    reg [7:0] odd_mask;
+    reg [7:0] masks [0:2];
 
     task run_enc;
         input        do_fault;
@@ -54,15 +58,15 @@ module tb_reattack;
         $dumpfile("results/reattack.vcd");
         $dumpvars(0, tb_reattack);
 
-        even_mask[0] = 8'h03; even_mask[1] = 8'h05; even_mask[2] = 8'h06;
-        odd_mask = 8'h01;
+        // same masks as the original attack
+        masks[0] = 8'h1b; masks[1] = 8'h2d; masks[2] = 8'h7a;
 
         key       = 128'h000102030405060708090a0b0c0d0e0f;
         plaintext = 128'h00112233445566778899aabbccddeeff;
 
         fd  = $fopen("testbench_or_experiments/reattack_faults.txt", "w");
         csv = $fopen("results/reattack_results.csv", "w");
-        $fdisplay(csv, "fault_type,byte,mask,error,suppressed");
+        $fdisplay(csv, "byte,mask,error,suppressed");
 
         repeat (2) @(posedge clk);
         rst_n = 1'b1;
@@ -74,37 +78,25 @@ module tb_reattack;
         $fdisplay(fd, "CORRECT %h", ct_out);
         $display("defended correct ciphertext = %h  (error=%0d)", ct_out, err_out);
 
-        evaded = 0;
-        $display("RE-ATTACK with EVEN-weight faults (should evade parity):");
+        caught = 0; survived = 0;
+        $display("RE-ATTACK: same attack (1b, 2d, 7a) replayed on the defended core");
         for (pos = 0; pos < 4; pos = pos + 1)
             for (trial = 0; trial < 3; trial = trial + 1) begin
-                run_enc(1'b1, pos[3:0], even_mask[trial]);
-                if (!err_out && ct_out != 128'h0) evaded = evaded + 1;
-                $fdisplay(fd, "FAULT %0d %02h %h", pos, even_mask[trial], ct_out);
-                $fdisplay(csv, "even,byte%0d,%02h,%0d,%0d",
-                          pos, even_mask[trial], err_out, (ct_out == 128'h0));
-                $display("  byte %0d mask %02h: error=%0d  ct=%h", pos,
-                         even_mask[trial], err_out, ct_out);
+                run_enc(1'b1, pos[3:0], masks[trial]);
+                // suppressed output (error -> ct=0) is discarded by the DFA
+                if (err_out) caught = caught + 1; else survived = survived + 1;
+                $fdisplay(fd, "FAULT %0d %02h %h", pos, masks[trial], ct_out);
+                $fdisplay(csv, "byte%0d,%02h,%0d,%0d",
+                          pos, masks[trial], err_out, (ct_out == 128'h0));
+                $display("  byte %0d mask %02h: error=%0d  %s", pos, masks[trial],
+                         err_out, (ct_out == 128'h0) ? "SUPPRESSED" : "released");
             end
-        $display("  -> %0d/12 faults evaded the defence (error=0, output released)",
-                 evaded);
-
-        det = 0;
-        $display("CONTRAST with ODD-weight fault (should be detected):");
-        for (pos = 0; pos < 4; pos = pos + 1) begin
-            run_enc(1'b1, pos[3:0], odd_mask);
-            if (err_out) det = det + 1;
-            $fdisplay(csv, "odd,byte%0d,%02h,%0d,%0d",
-                      pos, odd_mask, err_out, (ct_out == 128'h0));
-            $display("  byte %0d mask %02h: error=%0d  ct=%s", pos, odd_mask,
-                     err_out, (ct_out == 128'h0) ? "SUPPRESSED" : "released");
-        end
-        $display("  -> %0d/4 odd-weight faults detected", det);
 
         $fclose(fd);
         $fclose(csv);
         $display("--------------------------------------------------------");
-        $display("RE-ATTACK: %0d/12 even-weight faults bypassed the defence; wrote reattack_faults.txt", evaded);
+        $display("RE-ATTACK: same attack vs the defence -> %0d/12 caught, %0d/12 survive",
+                 caught, survived);
         $display("--------------------------------------------------------");
         $finish;
     end
