@@ -1,50 +1,33 @@
 `timescale 1ns/1ps
-// ============================================================================
-// aes_core.v -- CLEAN baseline: iterative AES-128 encryption core
-// ----------------------------------------------------------------------------
-// * One AES round per clock cycle, round keys expanded on the fly.
-// * Latency: 1 cycle (initial AddRoundKey) + 10 round cycles = 11 cycles
-//   from `start` to `done`.
-// * Byte order follows FIPS-197: byte 0 of the 128-bit word is bits [127:120],
-//   and the state is column-major, i.e. state[r][c] = byte (r + 4c).
-//
-// Written by the team for this assignment (no third-party code).
-// ============================================================================
+
 module aes_core (
     input  wire         clk,
-    input  wire         rst_n,      // active-low synchronous reset
-    input  wire         start,      // pulse high for one cycle to begin
+    input  wire         rst_n,
+    input  wire         start,
     input  wire [127:0] key,
     input  wire [127:0] plaintext,
     output reg  [127:0] ciphertext,
-    output reg          done,       // high for one cycle when ciphertext valid
+    output reg          done,
     output wire         busy,
-    // Debug/observation ports (useful in waveforms)
+
     output wire [3:0]   round_o,
     output wire [127:0] state_o
 );
 
-    // ------------------------------------------------------------------
-    // Registers
-    // ------------------------------------------------------------------
-    reg [127:0] state;      // AES state
-    reg [127:0] rkey;       // current round key
-    reg [7:0]   rcon;       // round constant for the next key expansion
-    reg [3:0]   round;      // 1..10 while busy, 0 when idle
+    reg [127:0] state;
+    reg [127:0] rkey;
+    reg [7:0]   rcon;
+    reg [3:0]   round;
 
     assign busy    = (round != 4'd0);
     assign round_o = round;
     assign state_o = state;
 
-    // ------------------------------------------------------------------
-    // Helper functions
-    // ------------------------------------------------------------------
-    function [7:0] xtime;   // multiply by x (i.e. 2) in GF(2^8)
+    function [7:0] xtime;
         input [7:0] b;
         xtime = {b[6:0], 1'b0} ^ (b[7] ? 8'h1b : 8'h00);
     endfunction
 
-    // Byte (r + 4c) of a 128-bit state
     function [7:0] get_byte;
         input [127:0] s;
         input integer idx;
@@ -63,7 +46,7 @@ module aes_core (
     endfunction
 
     function [31:0] mix_column;
-        input [31:0] col;   // {a0, a1, a2, a3}, a0 = row 0
+        input [31:0] col;
         reg [7:0] a0, a1, a2, a3;
         begin
             {a0, a1, a2, a3} = col;
@@ -82,9 +65,6 @@ module aes_core (
                         mix_column(s[63:32]),  mix_column(s[31:0]) };
     endfunction
 
-    // ------------------------------------------------------------------
-    // SubBytes on the state: 16 S-box instances
-    // ------------------------------------------------------------------
     wire [127:0] sub_state;
     genvar gi;
     generate
@@ -94,9 +74,6 @@ module aes_core (
         end
     endgenerate
 
-    // ------------------------------------------------------------------
-    // Key expansion: 4 S-box instances for SubWord(RotWord(w3))
-    // ------------------------------------------------------------------
     wire [31:0] w0 = rkey[127:96];
     wire [31:0] w1 = rkey[95:64];
     wire [31:0] w2 = rkey[63:32];
@@ -115,17 +92,11 @@ module aes_core (
     wire [31:0] n3 = w3 ^ n2;
     wire [127:0] next_rkey = {n0, n1, n2, n3};
 
-    // ------------------------------------------------------------------
-    // Round datapath
-    // ------------------------------------------------------------------
     wire [127:0] sr_state    = shift_rows(sub_state);
     wire [127:0] mc_state    = mix_columns(sr_state);
-    wire [127:0] round_out   = mc_state ^ next_rkey;   // rounds 1..9
-    wire [127:0] final_out   = sr_state ^ next_rkey;   // round 10 (no MixColumns)
+    wire [127:0] round_out   = mc_state ^ next_rkey;
+    wire [127:0] final_out   = sr_state ^ next_rkey;
 
-    // ------------------------------------------------------------------
-    // Control
-    // ------------------------------------------------------------------
     always @(posedge clk) begin
         if (!rst_n) begin
             state      <= 128'h0;
@@ -137,7 +108,7 @@ module aes_core (
         end else begin
             done <= 1'b0;
             if (start && !busy) begin
-                state <= plaintext ^ key;       // initial AddRoundKey
+                state <= plaintext ^ key;
                 rkey  <= key;
                 rcon  <= 8'h01;
                 round <= 4'd1;
