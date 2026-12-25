@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Summarise the defence results and plot detection vs fault weight.
-
-Reads results/defence_results.csv (from tb_defended.v) and prints a short
-summary, then saves results/defence_detection.png.
-"""
 import csv
 from pathlib import Path
 
@@ -40,7 +35,6 @@ print(f"Red-Team attack replay : {replay_detected}/{replay_total} faults detecte
       f"{replay_suppressed}/{replay_total} ciphertexts suppressed")
 print("=" * 60)
 
-# bar chart: green = caught, red = evaded
 try:
     import matplotlib
     matplotlib.use("Agg")
