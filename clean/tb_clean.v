@@ -1,12 +1,3 @@
-// ============================================================================
-// tb_clean.v -- CLEAN baseline testbench
-// ----------------------------------------------------------------------------
-// Reads test vectors {key, plaintext, expected_ciphertext} from a hex file,
-// runs each through aes_core, and checks the result. Reports pass/fail count
-// and the measured latency in clock cycles. Dumps a VCD waveform.
-//
-// Vector file format: one line per vector, 96 hex chars = key|pt|ct.
-// ============================================================================
 `timescale 1ns/1ps
 module tb_clean;
 
@@ -23,7 +14,7 @@ module tb_clean;
     wire [3:0]   round_o;
     wire [127:0] state_o;
 
-    always #5 clk = ~clk;   // 100 MHz
+    always #5 clk = ~clk;
 
     aes_core dut (
         .clk(clk), .rst_n(rst_n), .start(start),
@@ -89,7 +80,6 @@ module tb_clean;
         $finish;
     end
 
-    // Safety timeout
     initial begin
         #10_000_000;
         $display("ERROR: simulation timeout");
