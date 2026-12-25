@@ -69,7 +69,7 @@ regenerated. Everything else in the repo is source.
 | `testbench_or_experiments/vectors.hex` | `gen_vectors.py` | `make baseline` (first time) |
 | `.venv/` | `uv` | first `make` using Python *(git-ignored)* |
 | `build/*.vvp` | `iverilog` | every build *(git-ignored)* |
-| `results/clean_results.csv`, `results/clean.vcd` | `tb_clean.v` | `make baseline` |
+| `results/clean.vcd` | `tb_clean.v` | `make baseline` |
 | `attack/faults.txt`, `results/attack.vcd` | `attack/tb_fault.v` | `make attack` |
 | `results/attack_results.txt`, `results/dfa_candidates_attack.png` | `attack/dfa_attack.py` | `make attack` |
 | `defence/faults_defended.txt`, `results/defence_results.csv`, `results/defence.vcd` | `tb_defended.v` | `make defence` |
@@ -92,8 +92,8 @@ and plots. Run `make pipeline` to regenerate everything.
    comes from **pycryptodome** (an independent reference).
 3. Simulates `clean/aes_core.v` against every vector.
 
-**Outputs** (`results/`): `clean_results.csv`, `clean.vcd`. (The pass/fail
-summary prints to the terminal.)
+**Outputs** (`results/`): `clean.vcd`. (The pass/fail summary prints to the
+terminal.)
 
 **Expected result:**
 

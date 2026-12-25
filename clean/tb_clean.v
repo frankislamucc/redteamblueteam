@@ -24,7 +24,7 @@ module tb_clean;
     );
 
     reg [383:0] vectors [0:MAX_VEC-1];
-    integer n_vec, i, pass, fail, cycles, out_fd;
+    integer n_vec, i, pass, fail, cycles;
     reg [127:0] expected;
 
     initial begin
@@ -39,9 +39,6 @@ module tb_clean;
             $display("ERROR: no vectors loaded from %s", VEC_FILE);
             $finish;
         end
-
-        out_fd = $fopen("results/clean_results.csv", "w");
-        $fdisplay(out_fd, "index,key,plaintext,expected,got,cycles,pass");
 
         pass = 0; fail = 0;
         repeat (2) @(posedge clk);
@@ -62,9 +59,6 @@ module tb_clean;
                 fail = fail + 1;
                 $display("FAIL vec %0d: got %h expected %h", i, ciphertext, expected);
             end
-            $fdisplay(out_fd, "%0d,%h,%h,%h,%h,%0d,%0d",
-                      i, key, plaintext, expected, ciphertext, cycles,
-                      ciphertext === expected);
             if (i < 2)
                 $display("vec %0d  key=%h  pt=%h\n        ct=%h  (%s, %0d cycles)",
                          i, key, plaintext, ciphertext,
@@ -72,7 +66,6 @@ module tb_clean;
             @(posedge clk);
         end
 
-        $fclose(out_fd);
         $display("--------------------------------------------------------");
         $display("CLEAN BASELINE: %0d / %0d vectors passed, %0d failed", pass, n_vec, fail);
         $display("Latency: %0d clock cycles per block (start -> done)", cycles);
