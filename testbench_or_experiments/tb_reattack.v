@@ -1,9 +1,4 @@
 `timescale 1ns/1ps
-// Re-attack: replay the EXACT SAME attack (masks 1b, 2d, 7a on bytes 0-3) against
-// the DEFENDED core. Fair before/after test -- only the core changes, not the
-// attack. The parity check catches the odd-weight fault per column (7a) and
-// blanks its output, but the even-weight faults (1b, 2d) slip through, so the DFA
-// still has enough faulty ciphertexts to recover the key.
 module tb_reattack;
 
     reg          clk = 1'b0;
@@ -58,7 +53,6 @@ module tb_reattack;
         $dumpfile("results/reattack.vcd");
         $dumpvars(0, tb_reattack);
 
-        // same masks as the original attack
         masks[0] = 8'h1b; masks[1] = 8'h2d; masks[2] = 8'h7a;
 
         key       = 128'h000102030405060708090a0b0c0d0e0f;
@@ -83,7 +77,6 @@ module tb_reattack;
         for (pos = 0; pos < 4; pos = pos + 1)
             for (trial = 0; trial < 3; trial = trial + 1) begin
                 run_enc(1'b1, pos[3:0], masks[trial]);
-                // suppressed output (error -> ct=0) is discarded by the DFA
                 if (err_out) caught = caught + 1; else survived = survived + 1;
                 $fdisplay(fd, "FAULT %0d %02h %h", pos, masks[trial], ct_out);
                 $fdisplay(csv, "byte%0d,%02h,%0d,%0d",
@@ -95,7 +88,7 @@ module tb_reattack;
         $fclose(fd);
         $fclose(csv);
         $display("--------------------------------------------------------");
-        $display("RE-ATTACK: same attack vs the defence -> %0d/12 caught, %0d/12 survive",
+        $display("RE-ATTACK: attack vs the defence -> %0d/12 caught, %0d/12 survive",
                  caught, survived);
         $display("--------------------------------------------------------");
         $finish;
