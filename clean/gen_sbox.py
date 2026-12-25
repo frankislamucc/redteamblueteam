@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-
 def gmul(a: int, b: int) -> int:
     p = 0
     for _ in range(8):
