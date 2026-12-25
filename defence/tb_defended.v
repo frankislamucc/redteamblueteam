@@ -1,8 +1,3 @@
-// Testbench for the parity-protected AES core. Three checks:
-//   1. run every test vector with no fault - output must stay correct, no alarms
-//   2. inject faults of Hamming weight 1..8 and see which get caught
-//   3. replay the 12 faults from the attack stage through the defence
-// Faults are injected the same way as the attack (force/release on dut.state).
 `timescale 1ns/1ps
 module tb_defended;
 
@@ -31,7 +26,6 @@ module tb_defended;
     reg [127:0] expected, ct_out;
     reg         err_out;
 
-    // run one encryption, optionally glitching a byte at the round-9 input
     reg [127:0] fault_vec;
     task run_enc;
         input        do_fault;
@@ -55,7 +49,6 @@ module tb_defended;
         end
     endtask
 
-    // mask with the low w bits set (Hamming weight w)
     function [7:0] wmask;
         input integer w;
         wmask = (8'hff >> (8 - w));
@@ -81,7 +74,6 @@ module tb_defended;
         rst_n = 1'b1;
         @(posedge clk);
 
-        // 1. no fault - make sure we didn't break anything
         pass = 0; false_alarm = 0;
         for (i = 0; i < n_vec; i = i + 1) begin
             {key, plaintext, expected} = vectors[i];
@@ -93,7 +85,6 @@ module tb_defended;
                  pass, n_vec, false_alarm);
         $fdisplay(csv, "clean,%0d_vectors,--,--,%0d,--", n_vec, false_alarm);
 
-        // 2. sweep the fault weight to see where parity gives up
         key       = 128'h000102030405060708090a0b0c0d0e0f;
         plaintext = 128'h00112233445566778899aabbccddeeff;
         detected_sweep = 0;
@@ -110,13 +101,12 @@ module tb_defended;
         $display("  -> %0d/8 detected (parity catches ODD-weight faults only)",
                  detected_sweep);
 
-        // 3. replay the attack's own 12 faults and see how many we stop
         amask[0] = 8'h1b; amask[1] = 8'h2d; amask[2] = 8'h7a;
         detected_replay = 0; suppressed_replay = 0;
         fdf = $fopen("defence/faults_defended.txt", "w");
         $fdisplay(fdf, "KEY %h", key);
         $fdisplay(fdf, "PT %h", plaintext);
-        run_enc(1'b0, 4'd0, 8'h00);              // clean reference first
+        run_enc(1'b0, 4'd0, 8'h00);
         $fdisplay(fdf, "CORRECT %h", ct_out);
         $display("PHASE 3 (replay attack's 12 faults through the defence):");
         for (pos = 0; pos < 4; pos = pos + 1)
@@ -140,7 +130,6 @@ module tb_defended;
         $finish;
     end
 
-    // bail out if something hangs
     initial begin
         #50_000_000;
         $display("ERROR: simulation timeout");
