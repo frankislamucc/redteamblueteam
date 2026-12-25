@@ -29,7 +29,7 @@ build/tb_clean.vvp: $(CLEAN_SRC) clean/tb_clean.v
 
 baseline: build/tb_clean.vvp testbench_or_experiments/vectors.hex
 	@mkdir -p results
-	$(VVP) build/tb_clean.vvp | tee results/clean_log.txt
+	$(VVP) build/tb_clean.vvp
 
 # Red Team Attack
 build/tb_fault.vvp: $(CLEAN_SRC) attack/tb_fault.v
@@ -38,7 +38,7 @@ build/tb_fault.vvp: $(CLEAN_SRC) attack/tb_fault.v
 
 attack: build/tb_fault.vvp | venv
 	@mkdir -p results
-	$(VVP) build/tb_fault.vvp | tee results/attack_log.txt
+	$(VVP) build/tb_fault.vvp
 	$(PY) attack/dfa_attack.py
 
 # Blue Team Defense
@@ -48,7 +48,7 @@ build/tb_defended.vvp: clean/aes_sbox.v defence/aes_core_parity.v defence/tb_def
 
 defence: build/tb_defended.vvp testbench_or_experiments/vectors.hex | venv
 	@mkdir -p results
-	$(VVP) build/tb_defended.vvp | tee results/defence_log.txt
+	$(VVP) build/tb_defended.vvp
 	$(PY) defence/analyze_defence.py
 
 # Red Team Reattack the Defended Core
@@ -58,7 +58,7 @@ build/tb_reattack.vvp: clean/aes_sbox.v defence/aes_core_parity.v testbench_or_e
 
 reattack: build/tb_reattack.vvp | venv
 	@mkdir -p results
-	$(VVP) build/tb_reattack.vvp | tee results/reattack_log.txt
+	$(VVP) build/tb_reattack.vvp
 	$(PY) attack/dfa_attack.py testbench_or_experiments/reattack_faults.txt reattack
 
 compare: | venv

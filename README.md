@@ -69,20 +69,18 @@ regenerated. Everything else in the repo is source.
 | `testbench_or_experiments/vectors.hex` | `gen_vectors.py` | `make baseline` (first time) |
 | `.venv/` | `uv` | first `make` using Python *(git-ignored)* |
 | `build/*.vvp` | `iverilog` | every build *(git-ignored)* |
-| `results/clean_log.txt`, `results/clean_results.csv`, `results/clean.vcd` | `tb_clean.v` + make | `make baseline` |
-| `attack/faults.txt` | `attack/tb_fault.v` | `make attack` |
-| `results/attack_log.txt`, `results/attack.vcd` | `tb_fault.v` + make | `make attack` |
+| `results/clean_results.csv`, `results/clean.vcd` | `tb_clean.v` | `make baseline` |
+| `attack/faults.txt`, `results/attack.vcd` | `attack/tb_fault.v` | `make attack` |
 | `results/attack_results.txt`, `results/dfa_candidates_attack.png` | `attack/dfa_attack.py` | `make attack` |
-| `defence/faults_defended.txt` | `defence/tb_defended.v` | `make defence` |
-| `results/defence_log.txt`, `results/defence_results.csv`, `results/defence.vcd` | `tb_defended.v` + make | `make defence` |
+| `defence/faults_defended.txt`, `results/defence_results.csv`, `results/defence.vcd` | `tb_defended.v` | `make defence` |
 | `results/defence_detection.png` | `defence/analyze_defence.py` | `make defence` |
-| `testbench_or_experiments/reattack_faults.txt` | `tb_reattack.v` | `make reattack` |
-| `results/reattack_log.txt`, `results/reattack_results.csv`, `results/reattack.vcd` | `tb_reattack.v` + make | `make reattack` |
+| `testbench_or_experiments/reattack_faults.txt`, `results/reattack_results.csv`, `results/reattack.vcd` | `tb_reattack.v` | `make reattack` |
 | `results/reattack_results.txt`, `results/dfa_candidates_reattack.png` | `dfa_attack.py` | `make reattack` |
 | `results/comparison_table.txt` | `testbench_or_experiments/compare.py` | `make compare` |
 
-Only `.venv/`, `build/`, and `*.vcd` are git-ignored; the rest are currently
-committed as experimental evidence.
+All generated files are git-ignored — only hand-written source is tracked.
+Each stage prints its summary to the terminal; `results/` holds the data files
+and plots. Run `make pipeline` to regenerate everything.
 
 ---
 
@@ -94,7 +92,8 @@ committed as experimental evidence.
    comes from **pycryptodome** (an independent reference).
 3. Simulates `clean/aes_core.v` against every vector.
 
-**Outputs** (`results/`): `clean_log.txt`, `clean_results.csv`, `clean.vcd`.
+**Outputs** (`results/`): `clean_results.csv`, `clean.vcd`. (The pass/fail
+summary prints to the terminal.)
 
 **Expected result:**
 
@@ -127,8 +126,9 @@ AddRoundKey is `193de3bea0f4e22b9ac68d2ae9f84808`, matching the paper's table.
 those to 4 ciphertext bytes. Each faulty ciphertext leaks 4 bytes of K10;
 ≥2 faults per column make those bytes unique.
 
-**Outputs** (`results/`): `attack_log.txt`, `attack_results.txt`,
-`dfa_candidates_attack.png`, `attack.vcd`, and `attack/faults.txt` (DFA input).
+**Outputs** (`results/`): `attack_results.txt`, `dfa_candidates_attack.png`,
+`attack.vcd`, and `attack/faults.txt` (DFA input). (The key-recovery result
+prints to the terminal.)
 
 **Expected result:**
 
@@ -162,8 +162,9 @@ ciphertext is suppressed (forced to 0).
 | 2 | Single-byte faults of Hamming weight 1..8 at the round-9 input |
 | 3 | Replay the Red Team's exact 12 faults through the defended core |
 
-**Outputs** (`results/`): `defence_log.txt`, `defence_results.csv`,
-`defence_detection.png`, `defence.vcd`, and `defence/faults_defended.txt`.
+**Outputs** (`results/`): `defence_results.csv`, `defence_detection.png`,
+`defence.vcd`, and `defence/faults_defended.txt`. (The phase summary prints to
+the terminal.)
 
 **Measured results (honest):**
 
@@ -196,9 +197,9 @@ key exactly as before.
 `attack/dfa_attack.py` is reused (it takes a faults-file path + label:
 `python attack/dfa_attack.py <faults_file> <label>`).
 
-**Outputs** (`results/`): `reattack_log.txt`, `reattack_results.csv`,
-`reattack_results.txt`, `dfa_candidates_reattack.png`, `reattack.vcd`,
-`comparison_table.txt`.
+**Outputs** (`results/`): `reattack_results.csv`, `reattack_results.txt`,
+`dfa_candidates_reattack.png`, `reattack.vcd`, `comparison_table.txt`. (The
+results print to the terminal.)
 
 **Measured re-attack result:**
 
