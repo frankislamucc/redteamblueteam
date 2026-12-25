@@ -1,18 +1,3 @@
-// ============================================================================
-// tb_reattack.v -- RE-ATTACK (bonus): defeat the parity defence
-// ----------------------------------------------------------------------------
-// The parity-CED core (defence/aes_core_parity.v) detects a fault only when an
-// ODD number of bits in a byte flip. This re-attack injects single-byte faults
-// of EVEN Hamming weight at the input of round 9: the byte's parity is
-// unchanged, so the checker stays silent (error = 0), the ciphertext is NOT
-// suppressed, and the Piret-Quisquater DFA works exactly as on the clean core.
-//
-// Target: the DEFENDED core (same one the Blue Team built).
-// Output: testbench_or_experiments/reattack_faults.txt  (fed to dfa_attack.py)
-//
-// For contrast it also injects one ODD-weight fault per position to confirm
-// those are still detected and suppressed.
-// ============================================================================
 `timescale 1ns/1ps
 module tb_reattack;
 
@@ -40,9 +25,7 @@ module tb_reattack;
     reg         err_out;
     reg [127:0] fault_vec;
 
-    // EVEN-weight masks (2 bits each) -> evade single-bit parity
     reg [7:0] even_mask [0:2];
-    // ODD-weight mask (contrast) -> detected
     reg [7:0] odd_mask;
 
     task run_enc;
@@ -85,14 +68,12 @@ module tb_reattack;
         rst_n = 1'b1;
         @(posedge clk);
 
-        // correct ciphertext from the defended core
         run_enc(1'b0, 4'd0, 8'h00);
         $fdisplay(fd, "KEY %h", key);
         $fdisplay(fd, "PT %h", plaintext);
         $fdisplay(fd, "CORRECT %h", ct_out);
         $display("defended correct ciphertext = %h  (error=%0d)", ct_out, err_out);
 
-        // ---- even-weight re-attack faults: evade the defence ----
         evaded = 0;
         $display("RE-ATTACK with EVEN-weight faults (should evade parity):");
         for (pos = 0; pos < 4; pos = pos + 1)
@@ -108,7 +89,6 @@ module tb_reattack;
         $display("  -> %0d/12 faults evaded the defence (error=0, output released)",
                  evaded);
 
-        // ---- odd-weight contrast: still detected ----
         det = 0;
         $display("CONTRAST with ODD-weight fault (should be detected):");
         for (pos = 0; pos < 4; pos = pos + 1) begin
