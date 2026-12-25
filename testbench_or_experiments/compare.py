@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Build the assignment's comparison table from the measured result files.
-
-Reads the clean, attack, defence, and re-attack outputs and prints the
-Clean / Attacked / Attacked+Defence / Re-Attack comparison, then writes it to
-results/comparison_table.txt.
-"""
 import csv
 from pathlib import Path
 
@@ -23,7 +17,6 @@ def read_kv(path):
 attack  = read_kv(R / "attack_results.txt")
 reatt   = read_kv(R / "reattack_results.txt")
 
-# defence detection numbers from the CSV
 det_sweep = tot_sweep = 0
 false_alarms = "n/a"
 if (R / "defence_results.csv").exists():
@@ -34,7 +27,6 @@ if (R / "defence_results.csv").exists():
         elif r["phase"] == "clean":
             false_alarms = r["error"]
 
-# re-attack evasion numbers
 evaded = tot_even = det_odd = tot_odd = 0
 if (R / "reattack_results.csv").exists():
     for r in csv.DictReader(open(R / "reattack_results.csv")):
